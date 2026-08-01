@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Predictor & Record Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen py-10 px-4">
+
+    <div class="max-w-6xl mx-auto space-y-10">
+        
+        <!-- Main Form Container -->
+        <div class="bg-white p-8 rounded-xl shadow-md">
+            <h1 class="text-3xl font-bold text-gray-800 text-center mb-2">🏦 Loan Approval Predictor</h1>
+            <p class="text-gray-600 text-center mb-8">Enter applicant details in Indian Rupees (₹) to predict approval and store records.</p>
+
+            <!-- Result Card & Customer Summary -->
+            {% if result %}
+            <div class="mb-8 p-6 rounded-lg border {% if result.status == 'Approved' %}bg-green-50 border-green-400{% else %}bg-red-50 border-red-400{% endif %}">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-4 pb-4 border-b">
+                    <div>
+                        <h2 class="text-2xl font-bold {% if result.status == 'Approved' %}text-green-800{% else %}text-red-800{% endif %}">
+                            Status: {{ result.status }}
+                        </h2>
+                        <p class="text-gray-700">Approval Confidence: <strong>{{ result.confidence }}%</strong></p>
+                    </div>
+                    <span class="mt-3 md:mt-0 px-4 py-2 rounded-full text-white font-semibold {% if result.status == 'Approved' %}bg-green-600{% else %}bg-red-600{% endif %}">
+                        {{ result.status }}
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">📋 Customer Details Summary:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-700">
+                    <p><strong>Name:</strong> {{ result.data['Applicant Name'] }}</p>
+                    <p><strong>Age / Gender:</strong> {{ result.data['Age'] }} / {{ result.data['Gender']|capitalize }}</p>
+                    <p><strong>Education:</strong> {{ result.data['Education'] }}</p>
+                    <p><strong>Income:</strong> ₹{{ "{:,.2f}".format(result.data['Person Income']) }}</p>
+                    <p><strong>Loan Requested:</strong> ₹{{ "{:,.2f}".format(result.data['Loan Amount']) }}</p>
+                    <p><strong>Intent:</strong> {{ result.data['Loan Intent'] }}</p>
+                    <p><strong>Credit Score:</strong> {{ result.data['Credit Score'] }}</p>
+                    <p><strong>Prev Default:</strong> {{ result.data['Previous Loan'] }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Input Form -->
+            <form action="/" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="md:col-span-2">
+                    <label class="block font-medium text-gray-700">Applicant Full Name</label>
+                    <input type="text" name="Applicant Name" required value="{{ result.data['Applicant Name'] if result else '' }}" placeholder="e.g., Rajesh Kumar" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Age</label>
+                    <input type="number" name="Age" min="18" max="100" required value="{{ result.data['Age'] if result else '' }}" placeholder="e.g., 28" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Gender</label>
+                    <select name="Gender" class="w-full mt-1 p-2 border rounded-md">
+                        <option value="male" {% if result and result.data['Gender'] == 'male' %}selected{% endif %}>Male</option>
+                        <option value="female" {% if result and result.data['Gender'] == 'female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Education Level</label>
+                    <select name="Education" class="w-full mt-1 p-2 border rounded-md">
+                        <option value="High School" {% if result and result.data['Education'] == 'High School' %}selected{% endif %}>High School</option>
+                        <option value="Associate" {% if result and result.data['Education'] == 'Associate' %}selected{% endif %}>Associate</option>
+                        <option value="Bachelor" {% if result and result.data['Education'] == 'Bachelor' %}selected{% endif %}>Bachelor</option>
+                        <option value="Master" {% if result and result.data['Education'] == 'Master' %}selected{% endif %}>Master</option>
+                        <option value="Doctorate" {% if result and result.data['Education'] == 'Doctorate' %}selected{% endif %}>Doctorate</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Annual Income (₹)</label>
+                    <input type="number" name="Person Income" required value="{{ result.data['Person Income'] if result else '' }}" placeholder="e.g., 800000" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Work Experience (Years)</label>
+                    <input type="number" name="Employee Experience" min="0" required value="{{ result.data['Employee Experience'] if result else '' }}" placeholder="e.g., 4" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Home Ownership</label>
+                    <select name="Home Onwership" class="w-full mt-1 p-2 border rounded-md">
+                        <option value="RENT" {% if result and result.data['Home Onwership'] == 'RENT' %}selected{% endif %}>Rent</option>
+                        <option value="OWN" {% if result and result.data['Home Onwership'] == 'OWN' %}selected{% endif %}>Own</option>
+                        <option value="MORTGAGE" {% if result and result.data['Home Onwership'] == 'MORTGAGE' %}selected{% endif %}>Mortgage</option>
+                        <option value="OTHER" {% if result and result.data['Home Onwership'] == 'OTHER' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Loan Amount Requested (₹)</label>
+                    <input type="number" name="Loan Amount" required value="{{ result.data['Loan Amount'] if result else '' }}" placeholder="e.g., 150000" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Loan Intent</label>
+                    <select name="Loan Intent" class="w-full mt-1 p-2 border rounded-md">
+                        <option value="PERSONAL" {% if result and result.data['Loan Intent'] == 'PERSONAL' %}selected{% endif %}>Personal</option>
+                        <option value="EDUCATION" {% if result and result.data['Loan Intent'] == 'EDUCATION' %}selected{% endif %}>Education</option>
+                        <option value="MEDICAL" {% if result and result.data['Loan Intent'] == 'MEDICAL' %}selected{% endif %}>Medical</option>
+                        <option value="VENTURE" {% if result and result.data['Loan Intent'] == 'VENTURE' %}selected{% endif %}>Venture / Business</option>
+                        <option value="HOMEIMPROVEMENT" {% if result and result.data['Loan Intent'] == 'HOMEIMPROVEMENT' %}selected{% endif %}>Home Improvement</option>
+                        <option value="DEBTCONSOLIDATION" {% if result and result.data['Loan Intent'] == 'DEBTCONSOLIDATION' %}selected{% endif %}>Debt Consolidation</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Loan Interest Rate (%)</label>
+                    <input type="number" step="0.01" name="Loan interest Rate" required value="{{ result.data['Loan interest Rate'] if result else '' }}" placeholder="e.g., 10.5" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Loan Percent Income (Ratio)</label>
+                    <input type="number" step="0.01" name="Loan percentage" required value="{{ result.data['Loan percentage'] if result else '' }}" placeholder="e.g., 0.19" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Credit History Length (Years)</label>
+                    <input type="number" name="Credit History" required value="{{ result.data['Credit History'] if result else '' }}" placeholder="e.g., 5" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div>
+                    <label class="block font-medium text-gray-700">Credit Score</label>
+                    <input type="number" name="Credit Score" min="300" max="850" required value="{{ result.data['Credit Score'] if result else '' }}" placeholder="e.g., 760" class="w-full mt-1 p-2 border rounded-md">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block font-medium text-gray-700">Previous Loan Default History?</label>
+                    <select name="Previous Loan" class="w-full mt-1 p-2 border rounded-md">
+                        <option value="No" {% if result and result.data['Previous Loan'] == 'No' %}selected{% endif %}>No</option>
+                        <option value="Yes" {% if result and result.data['Previous Loan'] == 'Yes' %}selected{% endif %}>Yes</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2 mt-4">
+                    <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-md hover:bg-blue-700 transition">
+                        Evaluate & Save Application
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Stored Customer Applications Table -->
+        <div class="bg-white p-8 rounded-xl shadow-md">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">🗂️ Stored Customer Applications</h2>
+                    <p class="text-xs text-gray-500">Live records retrieved directly from SQLite database.</p>
+                </div>
+                
+                {% if history %}
+                <a href="/export_csv" class="mt-4 sm:mt-0 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm shadow transition">
+                    📥 Export to CSV
+                </a>
+                {% endif %}
+            </div>
+
+            {% if history %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 border-b">
+                            <th class="p-3">ID</th>
+                            <th class="p-3">Name</th>
+                            <th class="p-3">Income (₹)</th>
+                            <th class="p-3">Loan Amount (₹)</th>
+                            <th class="p-3">Credit Score</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Confidence</th>
+                            <th class="p-3">Submitted At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in history %}
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3 font-semibold">#{{ row['id'] }}</td>
+                            <td class="p-3 font-medium text-gray-900">{{ row['applicant_name'] }}</td>
+                            <td class="p-3">₹{{ "{:,.2f}".format(row['person_income']) }}</td>
+                            <td class="p-3">₹{{ "{:,.2f}".format(row['loan_amount']) }}</td>
+                            <td class="p-3">{{ row['credit_score'] }}</td>
+                            <td class="p-3">
+                                <span class="px-2 py-1 rounded text-xs font-semibold {% if row['status'] == 'Approved' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                    {{ row['status'] }}
+                                </span>
+                            </td>
+                            <td class="p-3">{{ row['confidence'] }}%</td>
+                            <td class="p-3 text-gray-500 text-xs">{{ row['created_at'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500">No applications recorded yet. Submit the form above to store records.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>
